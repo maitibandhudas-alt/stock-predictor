@@ -3,27 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stock trend predictor and investment planner</title>
-<meta name="claude:search" content="An educational stock market project. Load a CSV of closing prices or use sample data, see a trend forecast checked against past prices, and split an investment amount by risk level.">
+<title>Stock Trend Predictor and Investment Planner</title>
 <style>
-:root{--bg:#f3f6f8;--panel:#fff;--ink:#142433;--mute:#566878;--line:#cfdae3;--price:#1d5fa8;--fore:#b4490f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#142433;--mute:#566878;--line:#cfdae3;--price:#1d5fa8;--fore:#b4490f;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a26;--panel:#152433;--ink:#e6eef5;--mute:#9db0c0;--line:#2c4154;--price:#6db2f2;--fore:#f3a15f;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0e1a26;--panel:#152433;--ink:#e6eef5;--mute:#9db0c0;--line:#2c4154;--price:#6db2f2;--fore:#f3a15f;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(1000px 420px at 50% 0,color-mix(in srgb,var(--price) 16%,transparent),transparent),var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:24px 16px}
 h1{font-size:1.8rem;line-height:1.2;margin:0 0 6px}
 h2{font-size:1.15rem;margin:28px 0 10px}
 p{margin:6px 0;color:var(--mute)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 24px rgba(10,40,70,.1)}
 label{display:block;margin:8px 0;font-size:.9rem}
 input,select,button{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
-button{cursor:pointer;font-weight:600}
+button{cursor:pointer;font-weight:600;background:#12606b;color:#fff;border:0}
 svg{width:100%;height:auto;display:block}
-table{width:100%;border-collapse:collapse}
-td{padding:7px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;margin-top:12px;box-shadow:0 8px 24px rgba(10,40,70,.1)}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
 td+td{text-align:right;font-weight:600}
-body{background:radial-gradient(1000px 420px at 50% 0,color-mix(in srgb,var(--price) 16%,transparent),transparent),var(--bg)}
 header{background:linear-gradient(135deg,#0b2a4a,#12606b);color:#fff;border-radius:18px;padding:26px 20px 0;overflow:hidden}
 header h1{font-size:clamp(2rem,8vw,3rem);letter-spacing:-.02em}
 header p{color:#d5e8ee}
@@ -33,18 +31,13 @@ header path{stroke-dasharray:900;animation:draw 2s ease-out}
 @keyframes draw{from{stroke-dashoffset:900}}
 @media(prefers-reduced-motion:reduce){header path{animation:none}}
 header+.panel{margin-top:16px}
-.panel,table{box-shadow:0 8px 24px rgba(10,40,70,.1)}
-.panel{border-radius:14px}
-table{background:var(--panel);border-radius:14px;margin-top:12px}
-.panel table{box-shadow:none}
-td{padding:10px 12px}
-button{background:#12606b;color:#fff;border:0}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--fore)}
-footer{text-align:center;color:var(--mute);padding:28px 0 8px}
 .big{font-size:1.7rem;font-weight:800;color:var(--price)}
 #bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin:10px 0}
 #bars i{flex:1;background:linear-gradient(var(--fore),var(--price));border-radius:4px 4px 0 0}
 .result{background:var(--panel);border-left:5px solid var(--fore);padding:12px;color:var(--ink);font-weight:600}
+.success{border-left:5px solid #16834b;background:var(--panel);padding:12px;color:var(--ink);font-weight:600}
+.error{border-left:5px solid #b4490f;background:var(--panel);padding:12px;color:var(--ink);font-weight:600}
+footer{text-align:center;color:var(--mute);padding:28px 0 8px}
 </style>
 </head>
 <body>
@@ -56,9 +49,12 @@ footer{text-align:center;color:var(--mute);padding:28px 0 8px}
 <svg viewBox="0 0 600 90" aria-hidden="true"><path d="M0 78L60 62L105 70L170 46L225 58L300 34L360 44L430 22L490 32L600 8" fill="none" stroke="#ffd58a" stroke-width="4"/></svg>
 </header>
 <div class="panel">
-<label>Price data (CSV with a “Close” column, oldest row first)<input type="file" id="file" accept=".csv"></label>
+<label>Price data (CSV with a “Close” column, oldest row first)
+<input type="file" id="file" accept=".csv"></label>
+<p id="uploadStatus">No CSV uploaded. Sample data is being displayed.</p>
 <button id="sample">Generate new random data</button>
-<label>Days used to find the trend<select id="win"><option>30</option><option selected>60</option><option>90</option></select></label>
+<label>Days used to find the trend
+<select id="win"><option>30</option><option selected>60</option><option>90</option></select></label>
 </div>
 <h2>Sample market results</h2>
 <p>Random data for made-up companies. Tap a name to see its chart.</p>
@@ -72,68 +68,98 @@ footer{text-align:center;color:var(--mute);padding:28px 0 8px}
 <label>Amount (₹)<input type="number" id="amt" value="10000" min="500"></label>
 <label>Years you can stay invested<input type="number" id="yrs" value="5" min="1"></label>
 <label>Risk you can accept<select id="risk"><option value="0">Low</option><option value="1" selected>Medium</option><option value="2">High</option></select></label>
-<table id="plan"></table>
-<p id="note"></p>
+<table id="plan"></table><p id="note"></p>
 </div>
 <h2>What your money could become</h2>
 <div class="panel">
-<p class="big" id="final"></p>
-<div id="bars"></div>
-<table id="growth"></table>
+<p class="big" id="final"></p><div id="bars"></div><table id="growth"></table>
 <p>Assumed yearly returns: equity 11%, debt 7%, gold 8%, rebalanced every year. These are examples, not promises. Real values can fall.</p>
 </div>
 <footer>Designed and built by Sayandeep Maiti</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let prices=[],source="";
-let stocks=[];
-function show(i){prices=stocks[i].p;source="Showing random data for "+stocks[i].n+" (made up).";run()}
+let prices=[],source="",stocks=[],uploadedData=false;
+function show(i){
+ uploadedData=false;prices=stocks[i].p;source="Showing random data for "+stocks[i].n+" (made up).";
+ $("uploadStatus").className="";$("uploadStatus").textContent="No CSV uploaded. Sample data is being displayed.";run();
+}
 function sample(){
-stocks=["Ganga Tech","Howrah Motors","Sundarban Foods","Darjeeling Energy","Haldia Chemicals"].map(n=>{let p=100+Math.random()*900;const d=(Math.random()-.45)*.004;return{n,p:Array.from({length:250},()=>p*=1+d+(Math.random()-.5)*.035)}});
-table();
-show(0)}
-function table(){$("market").innerHTML=stocks.map((s,i)=>{const l=s.p.at(-1),c=(Math.exp(fit(s.p.slice(-$("win").value))*30)-1)*100,t=c>2?"▲ Rising":c<-2?"▼ Falling":"● Flat";return`<tr><td><button onclick="show(${i})">${s.n}</button></td><td>₹${l.toFixed(0)}<br>${t} ${c>0?"+":""}${c.toFixed(1)}%</td></tr>`}).join("");
-const g=stocks.map(s=>({n:s.n,c:(Math.exp(fit(s.p.slice(-$("win").value))*30)-1)*100})).sort((a,b)=>b.c-a.c);
-$("best").textContent="Result: strongest sample trend is "+g[0].n+" ("+g[0].c.toFixed(1)+"%), weakest is "+g[4].n+" ("+g[4].c.toFixed(1)+"%)."}
-function fit(a){const n=a.length,mx=(n-1)/2,my=a.reduce((s,v)=>s+Math.log(v),0)/n;let t=0,b=0;a.forEach((v,i)=>{t+=(i-mx)*(Math.log(v)-my);b+=(i-mx)**2});return t/b}
+ uploadedData=false;
+ stocks=["Ganga Tech","Howrah Motors","Sundarban Foods","Darjeeling Energy","Haldia Chemicals"].map(n=>{
+  let p=100+Math.random()*900;const d=(Math.random()-.45)*.004;
+  return {n,p:Array.from({length:250},()=>p*=1+d+(Math.random()-.5)*.035)};
+ });
+ table();show(0);
+}
+function table(){
+ $("market").innerHTML=stocks.map((s,i)=>{
+  const l=s.p.at(-1),c=(Math.exp(fit(s.p.slice(-Math.min(+$("win").value,s.p.length)))*30)-1)*100;
+  const t=c>2?"▲ Rising":c<-2?"▼ Falling":"● Flat";
+  return `<tr><td><button onclick="show(${i})">${s.n}</button></td><td>₹${l.toFixed(0)}<br>${t} ${c>0?"+":""}${c.toFixed(1)}%</td></tr>`;
+ }).join("");
+ const g=stocks.map(s=>({n:s.n,c:(Math.exp(fit(s.p.slice(-Math.min(+$("win").value,s.p.length)))*30)-1)*100})).sort((a,b)=>b.c-a.c);
+ $("best").textContent="Result: strongest sample trend is "+g[0].n+" ("+g[0].c.toFixed(1)+"%), weakest is "+g[g.length-1].n+" ("+g[g.length-1].c.toFixed(1)+"%).";
+}
+function fit(a){
+ if(a.length<2)return 0;
+ const n=a.length,mx=(n-1)/2,my=a.reduce((s,v)=>s+Math.log(v),0)/n;let t=0,b=0;
+ a.forEach((v,i)=>{t+=(i-mx)*(Math.log(v)-my);b+=(i-mx)**2});return b?t/b:0;
+}
 function run(){
-const w=+$("win").value,last=prices.at(-1),m=fit(prices.slice(-w));
-const fc=Array.from({length:30},(_,i)=>last*Math.exp(m*(i+1)));
-let hit=0,tot=0;
-for(let i=w;i+30<=prices.length;i+=5){const s=fit(prices.slice(i-w,i));if((s>0)===(prices[i+29]>prices[i-1]))hit++;tot++}
-const r=prices.slice(1).map((v,i)=>Math.log(v/prices[i])),av=r.reduce((a,b)=>a+b,0)/r.length;
-const vol=Math.sqrt(r.reduce((a,b)=>a+(b-av)**2,0)/(r.length-1)*252)*100;
-const all=prices.concat(fc),lo=Math.min(...all),hi=Math.max(...all);
-const x=i=>45+i*550/(all.length-1),y=v=>280-(v-lo)*260/(hi-lo||1);
-const path=(a,o)=>a.map((v,i)=>(i?"L":"M")+x(i+o).toFixed(1)+" "+y(v).toFixed(1)).join("");
-$("chart").innerHTML=[lo,(lo+hi)/2,hi].map(v=>`<path d="M45 ${y(v)}H595" stroke="var(--line)"/><text x="0" y="${y(v)+4}" font-size="11" fill="var(--mute)">${v.toFixed(0)}</text>`).join("")+
-`<path d="${path(prices,0)}" fill="none" stroke="var(--price)" stroke-width="2"/><path d="${path([last,...fc],prices.length-1)}" fill="none" stroke="var(--fore)" stroke-width="3" stroke-dasharray="6 4"/>`;
-$("src").textContent=source+" Solid line: past. Dashed line: forecast.";
-const ch=(fc[29]/last-1)*100;
-$("stats").innerHTML=[["Last price",last.toFixed(2)],["Trend estimate in 30 trading days",fc[29].toFixed(2)+" ("+(ch>0?"+":"")+ch.toFixed(1)+"%)"],["Direction was right in past tests",tot?Math.round(hit/tot*100)+"% of "+tot+" overlapping tests":"Not enough data"],["Yearly volatility (price swing)",vol.toFixed(0)+"%"]].map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td></tr>`).join("");
+ if(!prices.length)return;
+ const requestedWindow=+$("win").value,w=Math.min(requestedWindow,prices.length),last=prices.at(-1),m=fit(prices.slice(-w));
+ const fc=Array.from({length:30},(_,i)=>last*Math.exp(m*(i+1)));
+ let hit=0,tot=0;
+ if(prices.length>=w+30)for(let i=w;i+30<=prices.length;i+=5){const s=fit(prices.slice(i-w,i));if((s>0)===(prices[i+29]>prices[i-1]))hit++;tot++;}
+ const r=prices.slice(1).map((v,i)=>Math.log(v/prices[i])),av=r.length?r.reduce((a,b)=>a+b,0)/r.length:0;
+ const vol=r.length>1?Math.sqrt(r.reduce((a,b)=>a+(b-av)**2,0)/(r.length-1)*252)*100:0;
+ const all=prices.concat(fc),lo=Math.min(...all),hi=Math.max(...all);
+ const x=i=>45+i*550/(all.length-1),y=v=>280-(v-lo)*260/(hi-lo||1);
+ const path=(a,o)=>a.map((v,i)=>(i?"L":"M")+x(i+o).toFixed(1)+" "+y(v).toFixed(1)).join("");
+ $("chart").innerHTML=[lo,(lo+hi)/2,hi].map(v=>`<path d="M45 ${y(v)}H595" stroke="var(--line)"/><text x="0" y="${y(v)+4}" font-size="11" fill="var(--mute)">${v.toFixed(0)}</text>`).join("")+
+ `<path d="${path(prices,0)}" fill="none" stroke="var(--price)" stroke-width="2"/><path d="${path([last,...fc],prices.length-1)}" fill="none" stroke="var(--fore)" stroke-width="3" stroke-dasharray="6 4"/>`;
+ $("src").textContent=source+" Solid line: past. Dashed line: forecast.";
+ const ch=(fc[29]/last-1)*100;
+ $("stats").innerHTML=[["Last price",last.toFixed(2)],["Trend estimate in 30 trading days",fc[29].toFixed(2)+" ("+(ch>0?"+":"")+ch.toFixed(1)+"%)"],["Direction was right in past tests",tot?Math.round(hit/tot*100)+"% of "+tot+" overlapping tests":"Not enough data"],["Yearly volatility (price swing)",vol.toFixed(0)+"%"]].map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td></tr>`).join("");
 }
 function grow(amt,yrs,mix){
-const r=(mix[0]*11+mix[1]*7+mix[2]*8)/10000,n=Math.min(40,Math.max(1,Math.round(yrs)||1)),money=v=>"₹"+Math.round(v).toLocaleString("en-IN");
-const rows=Array.from({length:n},(_,i)=>amt*(1+r)**(i+1)),top=rows[n-1]||1;
-$("final").textContent=money(top)+" after "+n+(n>1?" years":" year");
-$("bars").innerHTML=rows.map((v,i)=>`<i title="Year ${i+1}" style="height:${v/top*100}%"></i>`).join("");
-$("growth").innerHTML=rows.map((v,i)=>`<tr><td>Year ${i+1}</td><td>${money(v)} (+${money(v-amt)})</td></tr>`).join("")+`<tr><td>If equity fell 20% in year 1</td><td>${money(amt*(1+(-20*mix[0]+7*mix[1]+8*mix[2])/10000))}</td></tr>`}
-function plan(){
-const amt=Math.max(0,+$("amt").value),yrs=+$("yrs").value;
-let k=+$("risk").value;if(yrs<3)k=0;
-const mix=[[20,70,10],[50,40,10],[70,20,10]][k];
-$("plan").innerHTML=["Equity index fund","Debt fund or fixed deposit","Gold"].map((n,i)=>`<tr><td>${n} (${mix[i]}%)</td><td>₹${Math.round(amt*mix[i]/100).toLocaleString("en-IN")}</td></tr>`).join("");
-$("note").textContent=(yrs<3?"Under 3 years, the low-risk mix is used. ":"")+"This is an example rule of thumb. Keep emergency money separate.";
-grow(amt,yrs,mix);
+ const r=(mix[0]*11+mix[1]*7+mix[2]*8)/10000,n=Math.min(40,Math.max(1,Math.round(yrs)||1)),money=v=>"₹"+Math.round(v).toLocaleString("en-IN");
+ const rows=Array.from({length:n},(_,i)=>amt*(1+r)**(i+1)),top=rows[n-1]||1;
+ $("final").textContent=money(top)+" after "+n+(n>1?" years":" year");
+ $("bars").innerHTML=rows.map((v,i)=>`<i title="Year ${i+1}" style="height:${v/top*100}%"></i>`).join("");
+ $("growth").innerHTML=rows.map((v,i)=>`<tr><td>Year ${i+1}</td><td>${money(v)} (+${money(v-amt)})</td></tr>`).join("")+`<tr><td>If equity fell 20% in year 1</td><td>${money(amt*(1+(-20*mix[0]+7*mix[1]+8*mix[2])/10000))}</td></tr>`;
 }
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-const rows=(await f.text()).trim().split(/\r?\n/).map(l=>(l.match(/("[^"]*"|[^,]*)(,|$)/g)||[]).map(c=>c.replace(/,$/,"").replace(/"/g,"").trim()));
-const c=rows[0].findIndex(h=>h.toLowerCase()==="close");
-const v=rows.slice(1).map(r=>parseFloat((r[c]||"").replace(/,/g,""))).filter(n=>n>0);
-if(c<0||v.length<120){$("src").textContent="Couldn’t use that file. It needs a “Close” column with at least 120 prices.";return}
-prices=v;source="Showing "+f.name+".";run()};
-$("sample").onclick=sample;$("win").onchange=()=>{table();run()};$("amt").oninput=$("yrs").oninput=$("risk").onchange=plan;
+function plan(){
+ const amt=Math.max(0,+$("amt").value),yrs=+$("yrs").value;let k=+$("risk").value;if(yrs<3)k=0;
+ const mix=[[20,70,10],[50,40,10],[70,20,10]][k];
+ $("plan").innerHTML=["Equity index fund","Debt fund or fixed deposit","Gold"].map((n,i)=>`<tr><td>${n} (${mix[i]}%)</td><td>₹${Math.round(amt*mix[i]/100).toLocaleString("en-IN")}</td></tr>`).join("");
+ $("note").textContent=(yrs<3?"Under 3 years, the low-risk mix is used. ":"")+"This is an example rule of thumb. Keep emergency money separate.";
+ grow(amt,yrs,mix);
+}
+/* CSV upload: accepts 30+ valid closing prices and refreshes chart immediately. */
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ $("uploadStatus").className="";$("uploadStatus").textContent="Reading "+f.name+"...";
+ try{
+  const raw=await f.text();
+  const rows=raw.trim().split(/\r?\n/).map(line=>line.split(",").map(cell=>cell.replace(/^"|"$/g,"").trim()));
+  if(!rows.length||!rows[0].length)throw new Error("The CSV file is empty.");
+  const headers=rows[0].map(h=>h.toLowerCase());
+  const c=headers.indexOf("close");
+  if(c===-1)throw new Error('The CSV must contain a "Close" column.');
+  const v=rows.slice(1).map(r=>parseFloat((r[c]||"").replace(/,/g,""))).filter(n=>Number.isFinite(n)&&n>0);
+  if(v.length<30)throw new Error("At least 30 valid closing prices are required. Found "+v.length+".");
+  prices=v;source="Showing uploaded file: "+f.name+" ("+v.length+" closing prices).";uploadedData=true;
+  $("uploadStatus").className="success";$("uploadStatus").textContent="✓ "+f.name+" loaded successfully — "+v.length+" closing prices.";
+  run();
+ }catch(err){
+  $("uploadStatus").className="error";$("uploadStatus").textContent="Upload failed: "+err.message;
+ }
+};
+$("sample").onclick=sample;
+$("win").onchange=()=>{if(!uploadedData)table();run();};
+$("amt").oninput=plan;$("yrs").oninput=plan;$("risk").onchange=plan;
 sample();plan();
 </script>
 </body>
