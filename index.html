@@ -4,117 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock Trend Predictor - Sayandeep Maiti</title>
-
 <style>
-:root {
-  --bg:#f3f6f8;
-  --panel:#fff;
-  --ink:#142433;
-  --mute:#566878;
-  --line:#cfdae3;
-  --price:#1d5fa8;
-  --forecast:#b4490f;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:16px/1.5 system-ui,sans-serif;
-}
-main {
-  max-width:760px;
-  margin:auto;
-  padding:20px 14px;
-}
-header {
-  background:linear-gradient(135deg,#0b2a4a,#12606b);
-  color:white;
-  padding:25px 20px;
-  border-radius:17px;
-}
-header h1 {
-  font-size:clamp(2rem,7vw,3rem);
-  line-height:1.15;
-  margin:0 0 10px;
-}
-header p {color:#d5e8ee}
-.by {color:#ffd58a;font-weight:bold}
-h2 {font-size:1.2rem;margin:25px 0 10px}
-p {color:var(--mute)}
-.panel {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:15px;
-  margin-top:12px;
-  box-shadow:0 5px 18px #102c4610;
-}
-label {display:block;margin:12px 0}
-input,select,button {
-  width:100%;
-  padding:11px;
-  margin-top:5px;
-  border:1px solid var(--line);
-  border-radius:7px;
-  font:inherit;
-}
-button {
-  background:#12606b;
-  color:white;
-  border:0;
-  font-weight:650;
-  cursor:pointer;
-}
-button:focus-visible,input:focus-visible,select:focus-visible {
-  outline:3px solid #e29b43;
-}
-table {
-  width:100%;
-  border-collapse:collapse;
-  background:var(--panel);
-  margin-top:12px;
-}
-td {
-  padding:11px;
-  border-bottom:1px solid var(--line);
-}
-td+td {text-align:right;font-weight:650}
-#chart {width:100%;height:auto;display:block}
-.success {
-  color:#167344;
-  background:#eaf8ef;
-  padding:10px;
-  border-radius:7px;
-}
-.error {
-  color:#a52c18;
-  background:#fff0eb;
-  padding:10px;
-  border-radius:7px;
-}
-.big {font-size:1.8rem;color:var(--price);font-weight:800}
-#bars {
-  display:flex;
-  align-items:flex-end;
-  height:120px;
-  gap:3px;
-  margin-top:15px;
-}
-#bars i {
-  flex:1;
-  background:linear-gradient(var(--forecast),var(--price));
-  border-radius:4px 4px 0 0;
-}
-footer {
-  text-align:center;
-  padding:30px 0 10px;
-  color:var(--mute);
-}
-.small {font-size:.85rem}
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#142433;--mute:#566878;--line:#cfdae3;--price:#1d5fa8;--forecast:#b4490f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px}
+header{background:linear-gradient(135deg,#0b2a4a,#12606b);color:white;padding:25px 20px;border-radius:17px}
+header h1{font-size:clamp(2rem,7vw,3rem);line-height:1.15;margin:0 0 10px}
+header p{color:#d5e8ee}
+.by{color:#ffd58a;font-weight:bold}
+h2{font-size:1.2rem;margin:25px 0 10px}
+p{color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:12px;box-shadow:0 5px 18px #102c4610}
+label{display:block;margin:12px 0}
+input,select,button{width:100%;padding:11px;margin-top:5px;border:1px solid var(--line);border-radius:7px;font:inherit}
+button{background:#12606b;color:white;border:0;font-weight:650;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e29b43}
+table{width:100%;border-collapse:collapse;background:var(--panel);margin-top:12px}
+td{padding:11px;border-bottom:1px solid var(--line)}
+td+td{text-align:right;font-weight:650}
+#chart{width:100%;height:auto;display:block}
+.success{color:#167344;background:#eaf8ef;padding:10px;border-radius:7px}
+.error{color:#a52c18;background:#fff0eb;padding:10px;border-radius:7px}
+.big{font-size:1.8rem;color:var(--price);font-weight:800}
+#bars{display:flex;align-items:flex-end;height:120px;gap:3px;margin-top:15px}
+#bars i{flex:1;background:linear-gradient(var(--forecast),var(--price));border-radius:4px 4px 0 0}
+footer{text-align:center;padding:30px 0 10px;color:var(--mute)}
+.small{font-size:.85rem}
 </style>
 </head>
-
 <body>
 <main>
 
@@ -127,18 +45,12 @@ footer {
 
 <div class="panel">
 <h2>Upload stock data</h2>
-
-<label>
-Choose CSV file (must contain a Close column)
+<label>Choose CSV file (must contain a Close column)
 <input type="file" id="file" accept=".csv,text/csv">
 </label>
-
 <p id="uploadStatus">Sample data is being displayed.</p>
-
 <button id="sample">Load sample data</button>
-
-<label>
-Days used to calculate the trend
+<label>Days used to calculate the trend
 <select id="win">
 <option value="30">30 days</option>
 <option value="60" selected>60 days</option>
@@ -154,8 +66,7 @@ Days used to calculate the trend
 
 <h2>Price history and 30-day forecast</h2>
 <div class="panel">
-<svg id="chart" viewBox="0 0 600 300"
-role="img" aria-label="Stock price history and forecast"></svg>
+<svg id="chart" viewBox="0 0 600 300" role="img" aria-label="Stock price history and forecast"></svg>
 <p id="src"></p>
 </div>
 
@@ -164,26 +75,19 @@ role="img" aria-label="Stock price history and forecast"></svg>
 
 <h2>Investment planner</h2>
 <div class="panel">
-
-<label>
-Investment amount (₹)
+<label>Investment amount (₹)
 <input type="number" id="amt" value="10000" min="500">
 </label>
-
-<label>
-Investment period (years)
+<label>Investment period (years)
 <input type="number" id="yrs" value="5" min="1">
 </label>
-
-<label>
-Risk level
+<label>Risk level
 <select id="risk">
 <option value="0">Low</option>
 <option value="1" selected>Medium</option>
 <option value="2">High</option>
 </select>
 </label>
-
 <table id="plan"></table>
 <p id="note"></p>
 </div>
@@ -193,62 +97,56 @@ Risk level
 <p class="big" id="final"></p>
 <div id="bars"></div>
 <table id="growth"></table>
-<p class="small">
-Illustrative annual returns: equity 11%, debt 7%, gold 8%.
-Actual returns vary and losses are possible.
-</p>
+<p class="small">Illustrative annual returns: equity 11%, debt 7%, gold 8%. Actual returns vary and losses are possible.</p>
 </div>
 
-<footer>
-Designed and developed by Sayandeep Maiti
-</footer>
-
+<footer>Designed and developed by Sayandeep Maiti</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
+let prices = [], source = "", stockName = "", uploadedData = false, stocks = [];
 
-let prices = [];
-let source = "";
-let stockName = "";
-let uploadedData = false;
-let stocks = [];
-
-// ==============================
 // TREND CALCULATION
-// ==============================
-
 function fit(values) {
   if(values.length < 2) return 0;
-
   const logs = values.map(v => Math.log(v));
   const n = logs.length;
   const mx = (n-1)/2;
   const my = logs.reduce((a,b)=>a+b,0)/n;
-
-  let numerator=0;
-  let denominator=0;
-
+  let top=0, bottom=0;
   logs.forEach((v,i)=>{
-    numerator+=(i-mx)*(v-my);
-    denominator+=(i-mx)**2;
+    top+=(i-mx)*(v-my);
+    bottom+=(i-mx)**2;
   });
-
-  return denominator ? numerator/denominator : 0;
+  return bottom ? top/bottom : 0;
 }
 
-// ==============================
-// CSV PARSER
-// ==============================
+function trendPercent(values) {
+  const w=Math.min(Number($("win").value),values.length);
+  return (Math.exp(fit(values.slice(-w))*30)-1)*100;
+}
 
+function direction(change) {
+  return change>2 ? "▲ Rising" : change<-2 ? "▼ Falling" : "● Flat";
+}
+
+function signed(v) {
+  return (v>0?"+":"")+v.toFixed(2)+"%";
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+
+// CSV PARSER
 function parseCSVLine(line) {
   const result=[];
-  let value="";
-  let quoted=false;
-
+  let value="", quoted=false;
   for(let i=0;i<line.length;i++) {
     const ch=line[i];
-
     if(ch==='"' && quoted && line[i+1]==='"') {
       value+='"';
       i++;
@@ -261,140 +159,56 @@ function parseCSVLine(line) {
       value+=ch;
     }
   }
-
   result.push(value.trim());
   return result;
 }
 
-// ==============================
 // UPLOADED STOCK DISPLAY
-// ==============================
-
 function showUploadedMarket() {
-
   const last=prices[prices.length-1];
-  const w=Math.min(Number($("win").value),prices.length);
-
-  const change=(
-    Math.exp(fit(prices.slice(-w))*30)-1
-  )*100;
-
-  const direction =
-    change>2 ? "▲ Rising" :
-    change<-2 ? "▼ Falling" : "● Flat";
-
-  $("marketDescription").textContent =
-    "Showing uploaded stock data.";
-
+  const change=trendPercent(prices);
+  $("marketDescription").textContent="Showing uploaded stock data.";
   $("market").innerHTML=`
     <tr>
       <td><strong>${escapeHTML(stockName)}</strong></td>
-      <td>
-        ₹${last.toFixed(2)}<br>
-        ${direction} ${change>0?"+":""}${change.toFixed(2)}%
-      </td>
-    </tr>
-  `;
-
-  $("best").textContent =
-    stockName+
-    " successfully loaded. Last closing price: ₹"+
-    last.toFixed(2)+
-    ". Estimated 30-day trend: "+
-    (change>0?"+":"")+
-    change.toFixed(2)+"%.";
+      <td>₹${last.toFixed(2)}<br>${direction(change)} ${signed(change)}</td>
+    </tr>`;
+  $("best").textContent=stockName+" successfully loaded. Last closing price: ₹"+
+    last.toFixed(2)+". Estimated 30-day trend: "+signed(change)+".";
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g,ch=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[ch]);
-}
-
-// ==============================
 // SAMPLE COMPANIES
-// ==============================
-
 function sample() {
-
   uploadedData=false;
-  stockName="";
-
   $("uploadStatus").className="";
-  $("uploadStatus").textContent=
-    "Sample data is being displayed.";
-
-  $("marketDescription").textContent=
-    "Random demonstration companies.";
-
-  stocks=[
-    "Ganga Tech",
-    "Howrah Motors",
-    "Sundarban Foods",
-    "Darjeeling Energy",
-    "Haldia Chemicals"
-  ].map(name=>{
-
+  $("uploadStatus").textContent="Sample data is being displayed.";
+  $("marketDescription").textContent="Random demonstration companies.";
+  stocks=["Ganga Tech","Howrah Motors","Sundarban Foods","Darjeeling Energy","Haldia Chemicals"]
+  .map(name=>{
     let p=100+Math.random()*900;
     const drift=(Math.random()-.45)*.004;
-
     return {
       name,
-      prices:Array.from({length:250},()=>
-        p*=1+drift+(Math.random()-.5)*.035
-      )
+      prices:Array.from({length:250},()=>p*=1+drift+(Math.random()-.5)*.035)
     };
   });
-
   renderSampleMarket();
   selectSample(0);
 }
 
 function renderSampleMarket() {
-
   $("market").innerHTML=stocks.map((s,i)=>{
-
-    const last=s.prices.at(-1);
-    const w=Math.min(Number($("win").value),s.prices.length);
-
-    const change=(
-      Math.exp(fit(s.prices.slice(-w))*30)-1
-    )*100;
-
-    const direction =
-      change>2?"▲ Rising":
-      change<-2?"▼ Falling":"● Flat";
-
+    const change=trendPercent(s.prices);
     return `
       <tr>
-        <td>
-          <button onclick="selectSample(${i})">
-            ${escapeHTML(s.name)}
-          </button>
-        </td>
-        <td>
-          ₹${last.toFixed(2)}<br>
-          ${direction} ${change.toFixed(1)}%
-        </td>
-      </tr>
-    `;
+        <td><button onclick="selectSample(${i})">${escapeHTML(s.name)}</button></td>
+        <td>₹${s.prices.at(-1).toFixed(2)}<br>${direction(change)} ${signed(change)}</td>
+      </tr>`;
   }).join("");
-
-  const ranked=stocks.map(s=>({
-    name:s.name,
-    change:(
-      Math.exp(fit(s.prices.slice(-Math.min(
-        Number($("win").value),s.prices.length
-      )))*30)-1
-    )*100
-  })).sort((a,b)=>b.change-a.change);
-
-  $("best").textContent=
-    "Strongest sample trend: "+ranked[0].name+
+  const ranked=stocks
+    .map(s=>({name:s.name,change:trendPercent(s.prices)}))
+    .sort((a,b)=>b.change-a.change);
+  $("best").textContent="Strongest sample trend: "+ranked[0].name+
     ". Weakest: "+ranked[ranked.length-1].name+".";
 }
 
@@ -406,283 +220,143 @@ function selectSample(i) {
   run();
 }
 
-// ==============================
 // CHART AND STATISTICS
-// ==============================
-
 function run() {
-
   if(!prices.length) return;
 
-  const w=Math.min(Number($("win").value),prices.length);
+  const asked=Number($("win").value);
+  const w=Math.min(asked,prices.length);
+  const shown=prices.slice(-w);
   const last=prices[prices.length-1];
-  const trend=fit(prices.slice(-w));
+  const trend=fit(shown);
+  const forecast=Array.from({length:30},(_,i)=>last*Math.exp(trend*(i+1)));
 
-  const forecast=Array.from(
-    {length:30},
-    (_,i)=>last*Math.exp(trend*(i+1))
-  );
-
-  // Historical directional test
+  // Historical direction test
   let hit=0,total=0;
-
-  if(prices.length>=w+30) {
-
-    for(let i=w;i+30<=prices.length;i+=5) {
-
-      const oldTrend=fit(prices.slice(i-w,i));
-      const actualUp=prices[i+29]>prices[i-1];
-
-      if((oldTrend>0)===actualUp) hit++;
-      total++;
-    }
+  for(let i=w;i+30<=prices.length;i+=5) {
+    const oldTrend=fit(prices.slice(i-w,i));
+    const actualUp=prices[i+29]>prices[i-1];
+    if((oldTrend>0)===actualUp) hit++;
+    total++;
   }
 
   // Volatility
-  const returns=prices.slice(1).map(
-    (v,i)=>Math.log(v/prices[i])
-  );
-
+  const returns=prices.slice(1).map((v,i)=>Math.log(v/prices[i]));
   const average=returns.length
-    ? returns.reduce((a,b)=>a+b,0)/returns.length
-    : 0;
-
+    ? returns.reduce((a,b)=>a+b,0)/returns.length : 0;
   const volatility=returns.length>1
-    ? Math.sqrt(
-        returns.reduce((a,b)=>a+(b-average)**2,0)/
-        (returns.length-1)*252
-      )*100
+    ? Math.sqrt(returns.reduce((a,b)=>a+(b-average)**2,0)/(returns.length-1)*252)*100
     : 0;
 
-  // Chart scaling
-  const all=prices.concat(forecast);
+  // Chart: only the selected days
+  const all=shown.concat(forecast);
   const low=Math.min(...all);
   const high=Math.max(...all);
-
   const x=i=>45+i*550/(all.length-1);
   const y=v=>280-(v-low)*260/(high-low||1);
-
   const path=(values,offset)=>values.map((v,i)=>
-    (i?"L":"M")+
-    x(i+offset).toFixed(2)+" "+
-    y(v).toFixed(2)
+    (i?"L":"M")+x(i+offset).toFixed(2)+" "+y(v).toFixed(2)
   ).join("");
 
   $("chart").innerHTML=
     [low,(low+high)/2,high].map(v=>`
-      <path d="M45 ${y(v)} H595"
-      stroke="var(--line)"/>
-      <text x="2" y="${y(v)+4}"
-      font-size="11" fill="var(--mute)">
-      ${v.toFixed(2)}</text>
+      <path d="M45 ${y(v)} H595" stroke="var(--line)"/>
+      <text x="2" y="${y(v)+4}" font-size="11" fill="var(--mute)">${v.toFixed(2)}</text>
     `).join("")+
+    `<path d="${path(shown,0)}" fill="none" stroke="var(--price)" stroke-width="2.5"/>`+
+    `<path d="${path([last,...forecast],shown.length-1)}" fill="none" stroke="var(--forecast)" stroke-width="3" stroke-dasharray="7 5"/>`;
 
-    `<path d="${path(prices,0)}"
-      fill="none" stroke="var(--price)"
-      stroke-width="2.5"/>`+
-
-    `<path d="${path([last,...forecast],prices.length-1)}"
-      fill="none" stroke="var(--forecast)"
-      stroke-width="3" stroke-dasharray="7 5"/>`;
-
-  $("src").textContent=
-    source+
+  $("src").textContent=source+" Showing last "+w+" trading days."+
+    (w<asked ? " You selected "+asked+", but only "+w+" prices are available." : "")+
     " Solid line: historical prices. Dashed line: estimated forecast.";
-
-  const estimatedChange=(forecast[29]/last-1)*100;
 
   $("stats").innerHTML=[
     ["Company",stockName],
     ["Last closing price","₹"+last.toFixed(2)],
     ["Estimated price after 30 trading days","₹"+forecast[29].toFixed(2)],
-    ["Estimated percentage change",
-      (estimatedChange>0?"+":"")+estimatedChange.toFixed(2)+"%"],
+    ["Estimated percentage change",signed((forecast[29]/last-1)*100)],
     ["Historical direction test",
       total?Math.round(hit/total*100)+"% ("+total+" tests)":"Not enough data"],
     ["Annualised historical volatility",volatility.toFixed(2)+"%"]
-  ].map(row=>`
-    <tr><td>${row[0]}</td><td>${row[1]}</td></tr>
-  `).join("");
+  ].map(row=>`<tr><td>${row[0]}</td><td>${escapeHTML(row[1])}</td></tr>`).join("");
 }
 
-// ==============================
 // CSV UPLOAD
-// ==============================
-
 $("file").addEventListener("change",async event=>{
-
   const file=event.target.files[0];
   if(!file) return;
-
   $("uploadStatus").className="";
   $("uploadStatus").textContent="Reading "+file.name+"...";
 
   try {
-
-    const raw=(await file.text())
-      .replace(/^\uFEFF/,"")
-      .trim();
-
+    const raw=(await file.text()).replace(/^\uFEFF/,"").trim();
     if(!raw) throw new Error("The file is empty.");
 
-    const rows=raw.split(/\r?\n/)
-      .filter(line=>line.trim())
-      .map(parseCSVLine);
-
-    const headers=rows[0].map(h=>
-      h.trim().toLowerCase()
-    );
-
+    const rows=raw.split(/\r?\n/).filter(line=>line.trim()).map(parseCSVLine);
+    const headers=rows[0].map(h=>h.trim().toLowerCase());
     const closeIndex=headers.indexOf("close");
+    if(closeIndex===-1) throw new Error('CSV must contain a column named "Close".');
 
-    if(closeIndex===-1) {
-      throw new Error(
-        'CSV must contain a column named "Close".'
-      );
-    }
+    const dateIndex=headers.findIndex(h=>["date","datetime","timestamp"].includes(h));
 
-    const dateIndex=headers.findIndex(h=>
-      ["date","datetime","timestamp"].includes(h)
-    );
-
-    let records=rows.slice(1).map(row=>{
-
-      const value=Number(
-        String(row[closeIndex]||"")
-          .replace(/,/g,"")
-          .replace(/[₹$]/g,"")
-          .trim()
-      );
-
-      const date=dateIndex>=0
-        ? Date.parse(row[dateIndex])
-        : NaN;
-
-      return {value,date};
-
-    }).filter(r=>
-      Number.isFinite(r.value)&&r.value>0
-    );
+    const records=rows.slice(1).map(row=>({
+      value:Number(String(row[closeIndex]||"").replace(/[,₹$]/g,"").trim()),
+      date:dateIndex>=0 ? Date.parse(row[dateIndex]) : NaN
+    })).filter(r=>Number.isFinite(r.value)&&r.value>0);
 
     if(records.length<30) {
-      throw new Error(
-        "At least 30 valid closing prices are required. Found "+
-        records.length+"."
-      );
+      throw new Error("At least 30 valid closing prices are required. Found "+records.length+".");
     }
-
-    if(
-      dateIndex>=0 &&
-      records.every(r=>Number.isFinite(r.date))
-    ) {
+    if(dateIndex>=0 && records.every(r=>Number.isFinite(r.date))) {
       records.sort((a,b)=>a.date-b.date);
     }
 
-    // REPLACE ALL PREVIOUS STOCK DATA
     prices=records.map(r=>r.value);
-
-    stockName=file.name
-      .replace(/\.[^/.]+$/,"")
-      .replace(/[_-]+/g," ")
-      .replace(/\s*\(\d+\)\s*$/,"")
-      .trim();
-
-    source="Showing uploaded file: "+
-      file.name+" ("+prices.length+" prices).";
-
+    stockName=file.name.replace(/\.[^/.]+$/,"").replace(/[_-]+/g," ")
+      .replace(/\s*\(\d+\)\s*$/,"").trim();
+    source="Showing uploaded file: "+file.name+" ("+prices.length+" prices).";
     uploadedData=true;
 
     $("uploadStatus").className="success";
-    $("uploadStatus").textContent=
-      "✓ "+file.name+
-      " uploaded successfully — "+
+    $("uploadStatus").textContent="✓ "+file.name+" uploaded successfully — "+
       prices.length+" closing prices.";
 
-    // UPDATE THE WHOLE WEBSITE
     showUploadedMarket();
     run();
-
-    $("market").scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
-
+    $("market").scrollIntoView({behavior:"smooth",block:"start"});
   } catch(error) {
-
     $("uploadStatus").className="error";
-    $("uploadStatus").textContent=
-      "Upload failed: "+error.message;
+    $("uploadStatus").textContent="Upload failed: "+error.message;
   }
-
 });
 
-// ==============================
 // INVESTMENT CALCULATOR
-// ==============================
-
 function grow(amount,years,mix) {
-
-  const annualRate=(
-    mix[0]*11+mix[1]*7+mix[2]*8
-  )/10000;
-
+  const rate=(mix[0]*11+mix[1]*7+mix[2]*8)/10000;
   const n=Math.min(40,Math.max(1,Math.round(years)||1));
-
-  const money=v=>
-    "₹"+Math.round(v).toLocaleString("en-IN");
-
-  const values=Array.from(
-    {length:n},
-    (_,i)=>amount*Math.pow(1+annualRate,i+1)
-  );
-
+  const money=v=>"₹"+Math.round(v).toLocaleString("en-IN");
+  const values=Array.from({length:n},(_,i)=>amount*Math.pow(1+rate,i+1));
   const top=values[n-1]||1;
 
-  $("final").textContent=
-    money(top)+" after "+n+(n===1?" year":" years");
-
-  $("bars").innerHTML=values.map((v,i)=>`
-    <i title="Year ${i+1}"
-    style="height:${v/top*100}%"></i>
-  `).join("");
-
-  $("growth").innerHTML=values.map((v,i)=>`
-    <tr><td>Year ${i+1}</td><td>${money(v)}</td></tr>
-  `).join("");
+  $("final").textContent=money(top)+" after "+n+(n===1?" year":" years");
+  $("bars").innerHTML=values.map((v,i)=>
+    `<i title="Year ${i+1}" style="height:${v/top*100}%"></i>`).join("");
+  $("growth").innerHTML=values.map((v,i)=>
+    `<tr><td>Year ${i+1}</td><td>${money(v)}</td></tr>`).join("");
 }
 
 function plan() {
-
   const amount=Math.max(0,Number($("amt").value));
   const years=Number($("yrs").value);
-
-  let risk=Number($("risk").value);
-
-  if(years<3) risk=0;
-
-  const mixes=[
-    [20,70,10],
-    [50,40,10],
-    [70,20,10]
-  ];
-
-  const mix=mixes[risk];
-
-  const names=[
-    "Equity index fund",
-    "Debt fund / Fixed deposit",
-    "Gold"
-  ];
+  const risk=years<3 ? 0 : Number($("risk").value);
+  const mix=[[20,70,10],[50,40,10],[70,20,10]][risk];
+  const names=["Equity index fund","Debt fund / Fixed deposit","Gold"];
 
   $("plan").innerHTML=names.map((name,i)=>`
     <tr>
       <td>${name} (${mix[i]}%)</td>
-      <td>₹${Math.round(
-        amount*mix[i]/100
-      ).toLocaleString("en-IN")}</td>
-    </tr>
-  `).join("");
-
+      <td>₹${Math.round(amount*mix[i]/100).toLocaleString("en-IN")}</td>
+    </tr>`).join("");
   $("note").textContent=
     (years<3?"A low-risk illustrative allocation is used under 3 years. ":"")+
     "These are educational examples, not investment recommendations.";
@@ -690,31 +364,19 @@ function plan() {
   grow(amount,years,mix);
 }
 
-// ==============================
 // EVENT LISTENERS
-// ==============================
-
 $("sample").addEventListener("click",sample);
-
 $("win").addEventListener("change",()=>{
-
-  if(uploadedData) {
-    showUploadedMarket();
-  } else {
-    renderSampleMarket();
-  }
-
+  if(uploadedData) showUploadedMarket();
+  else renderSampleMarket();
   run();
 });
-
 $("amt").addEventListener("input",plan);
 $("yrs").addEventListener("input",plan);
 $("risk").addEventListener("change",plan);
 
-// INITIAL DISPLAY
 sample();
 plan();
-
 </script>
 </body>
 </html>
