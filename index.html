@@ -155,6 +155,14 @@ Days used to calculate the trend
 <label>Cut off from bottom (%)<input type="range" id="cutBottom" min="0" max="80" value="0"></label>
 <canvas id="cv" style="width:100%;height:auto"></canvas>
 <p id="shotResult">Crop your screenshot to the graph only for best results.</p>
+<h2>Forecast from this screenshot</h2>
+<label>Company name<input type="text" id="shotName" placeholder="Suzlon Energy"></label>
+<label>Period shown in the chart
+<select id="shotDays"><option value="63">3 months</option><option value="126">6 months</option><option value="250">1 year</option></select></label>
+<label>Highest price on the graph (₹)<input type="number" id="shotHigh"></label>
+<label>Lowest price on the graph (₹)<input type="number" id="shotLow"></label>
+<button id="shotForecast">Show forecast</button>
+<p id="shotMsg">Use a 3M, 6M or 1Y chart. A 1D chart cannot give a 30 to 90 day forecast.</p>
 </div>
 
 <h2>Market results</h2>
@@ -731,10 +739,11 @@ $("risk").addEventListener("change",plan);
 
 
 // CHART SCREENSHOT ANALYSIS
-let shotImg=null;
+let shotImg=null, shotPoints=[];
 
 function analyseShot() {
   if(!shotImg) return;
+  shotPoints=[];
   const cv=$("cv"), ctx=cv.getContext("2d",{willReadFrequently:true});
   const W=600, fullH=Math.round(shotImg.height*W/shotImg.width);
   const top=fullH*$("cutTop").value/100;
@@ -746,7 +755,23 @@ function analyseShot() {
 
   // Find coloured pixels: green, red or blue
   const found={green:[],red:[],blue:[]};
+  // Skip rows containing wide coloured blocks such as Buy/Sell buttons
+  const skip=new Set();
+  for(let y=0;y<H;y++) {
+    let len=0;
+    for(let x=0;x<W;x++) {
+      const i=(y*W+x)*4;
+      const coloured=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>=70;
+      len=coloured?len+1:0;
+      if(len>90) {
+        for(let k=Math.max(0,y-4);k<=y+4;k++) skip.add(k);
+        break;
+      }
+    }
+  }
+
   for(let y=0;y<H;y++) for(let x=0;x<W;x++) {
+    if(skip.has(y)) continue;
     const i=(y*W+x)*4, r=d[i], g=d[i+1], b=d[i+2];
     if(Math.max(r,g,b)-Math.min(r,g,b)<70) continue;
     const key = g>r && g>=b ? "green" : r>g && r>b ? "red" : "blue";
@@ -770,6 +795,7 @@ function analyseShot() {
     return;
   }
 
+  shotPoints=points;
   ctx.fillStyle="#ff00ff";
   points.forEach(([x,y])=>ctx.fillRect(x-1,y-1,2,2));
 
@@ -802,6 +828,36 @@ $("shot").addEventListener("change",event=>{
 });
 $("cutTop").addEventListener("input",analyseShot);
 $("cutBottom").addEventListener("input",analyseShot);
+
+$("shotForecast").addEventListener("click",()=>{
+  const high=Number($("shotHigh").value), low=Number($("shotLow").value);
+  if(shotPoints.length<2 || !(low>0 && high>low)) {
+    $("shotMsg").textContent="Upload a chart with a clear line, then enter its highest and lowest prices.";
+    return;
+  }
+  const ys=shotPoints.map(p=>p[1]);
+  const minY=Math.min(...ys), maxY=Math.max(...ys);
+  const x0=shotPoints[0][0], x1=shotPoints[shotPoints.length-1][0];
+  const n=Number($("shotDays").value);
+  let j=0;
+
+  // Convert the traced line into approximate daily prices
+  prices=Array.from({length:n},(_,k)=>{
+    const x=x0+(x1-x0)*k/(n-1);
+    while(j<shotPoints.length-2 && shotPoints[j+1][0]<x) j++;
+    const [ax,ay]=shotPoints[j], [bx,by]=shotPoints[j+1];
+    const y=ay+(by-ay)*(x-ax)/(bx-ax);
+    return low+(maxY-y)*(high-low)/(maxY-minY||1);
+  });
+
+  stockName=$("shotName").value.trim()||"Screenshot company";
+  source="Approximate prices read from a screenshot of "+stockName+".";
+  uploadedData=true;
+  showUploadedMarket();
+  run();
+  $("shotMsg").textContent="Forecast shown below. Change the days dropdown for 30, 60 or 90.";
+  $("market").scrollIntoView({behavior:"smooth"});
+});
 
 // INITIAL DISPLAY
 sample();
