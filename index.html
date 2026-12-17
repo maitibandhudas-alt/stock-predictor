@@ -147,6 +147,16 @@ Days used to calculate the trend
 </label>
 </div>
 
+<div class="panel">
+<h2>Or upload a chart screenshot</h2>
+<label>Screenshot of any company's price graph (1 day or longer)
+<input type="file" id="shot" accept="image/*"></label>
+<label>Cut off from top (%)<input type="range" id="cutTop" min="0" max="80" value="0"></label>
+<label>Cut off from bottom (%)<input type="range" id="cutBottom" min="0" max="80" value="0"></label>
+<canvas id="cv" style="width:100%;height:auto"></canvas>
+<p id="shotResult">Crop your screenshot to the graph only for best results.</p>
+</div>
+
 <h2>Market results</h2>
 <p id="marketDescription">Sample market results.</p>
 <table id="market"></table>
@@ -718,6 +728,80 @@ $("win").addEventListener("change",()=>{
 $("amt").addEventListener("input",plan);
 $("yrs").addEventListener("input",plan);
 $("risk").addEventListener("change",plan);
+
+
+// CHART SCREENSHOT ANALYSIS
+let shotImg=null;
+
+function analyseShot() {
+  if(!shotImg) return;
+  const cv=$("cv"), ctx=cv.getContext("2d",{willReadFrequently:true});
+  const W=600, fullH=Math.round(shotImg.height*W/shotImg.width);
+  const top=fullH*$("cutTop").value/100;
+  const H=Math.round(fullH-top-fullH*$("cutBottom").value/100);
+  if(H<20) { $("shotResult").textContent="Too much cut off. Move the sliders back."; return; }
+  cv.width=W; cv.height=H;
+  ctx.drawImage(shotImg,0,-top,W,fullH);
+  const d=ctx.getImageData(0,0,W,H).data;
+
+  // Find coloured pixels: green, red or blue
+  const found={green:[],red:[],blue:[]};
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++) {
+    const i=(y*W+x)*4, r=d[i], g=d[i+1], b=d[i+2];
+    if(Math.max(r,g,b)-Math.min(r,g,b)<70) continue;
+    const key = g>r && g>=b ? "green" : r>g && r>b ? "red" : "blue";
+    found[key].push([x,y]);
+  }
+  let pixels;
+  const {green,red,blue}=found;
+  // Candlestick charts use both green and red
+  if(Math.min(green.length,red.length)>0.25*Math.max(green.length,red.length) &&
+     green.length+red.length>blue.length) pixels=green.concat(red);
+  else pixels=[green,red,blue].sort((a,b)=>b.length-a.length)[0];
+
+  const cols={};
+  pixels.forEach(([x,y])=>(cols[x]=cols[x]||[]).push(y));
+  const points=Object.keys(cols).map(Number).sort((a,b)=>a-b).map(x=>{
+    const ys=cols[x].sort((a,b)=>a-b);
+    return [x,ys[Math.floor(ys.length/2)]];
+  });
+  if(points.length<60) {
+    $("shotResult").textContent="No clear graph line found. Use a green, red or blue chart and crop to the graph.";
+    return;
+  }
+
+  ctx.fillStyle="#ff00ff";
+  points.forEach(([x,y])=>ctx.fillRect(x-1,y-1,2,2));
+
+  // Slope of the traced line, as % of the picture height
+  const move=list=>{
+    const n=list.length;
+    const mx=list.reduce((a,p)=>a+p[0],0)/n;
+    const my=list.reduce((a,p)=>a+p[1],0)/n;
+    let top=0,bottom=0;
+    list.forEach(([x,y])=>{top+=(x-mx)*(y-my); bottom+=(x-mx)**2;});
+    return -(top/bottom)*(list[n-1][0]-list[0][0])/H*100;
+  };
+  const word=v=>v>5?"▲ Upward":v<-5?"▼ Downward":"● Sideways";
+  const whole=move(points);
+  const recent=move(points.slice(-Math.floor(points.length/4)));
+
+  $("shotResult").textContent=
+    "Whole graph: "+word(whole)+". Latest part: "+word(recent)+
+    ". If the latest movement continues, the next move may be "+word(recent)+
+    ". Check that the pink dots follow the graph line. This is a rough visual estimate, not a reliable prediction.";
+}
+
+$("shot").addEventListener("change",event=>{
+  const file=event.target.files[0];
+  if(!file) return;
+  const img=new Image();
+  img.onload=()=>{ shotImg=img; analyseShot(); };
+  img.onerror=()=>{ $("shotResult").textContent="Could not read this image."; };
+  img.src=URL.createObjectURL(file);
+});
+$("cutTop").addEventListener("input",analyseShot);
+$("cutBottom").addEventListener("input",analyseShot);
 
 // INITIAL DISPLAY
 sample();
